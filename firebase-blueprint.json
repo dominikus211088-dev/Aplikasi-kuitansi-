@@ -1,0 +1,102 @@
+{
+  "entities": {
+    "Kuitansi": {
+      "title": "Kuitansi",
+      "description": "Dokumen kuitansi pembayaran resmi milik pengguna",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "UID pemilik kuitansi" },
+        "receiptNumber": { "type": "string", "description": "Nomor seri kuitansi (misal 001/KWT/XII/2026)" },
+        "payerName": { "type": "string", "description": "Nama pembayar (Sudah Terima Dari)" },
+        "amount": { "type": "integer", "description": "Nominal uang dalam Rupiah" },
+        "amountInWords": { "type": "string", "description": "Terbilang otomatis dalam Bahasa Indonesia" },
+        "paymentFor": { "type": "string", "description": "Keterangan tujuan pembayaran (Untuk Pembayaran)" },
+        "city": { "type": "string", "description": "Kota tempat kuitansi diterbitkan" },
+        "receiptDate": { "type": "string", "description": "Tanggal kuitansi terformat dalam Bahasa Indonesia" },
+        "dateMillis": { "type": "integer", "description": "Timestamp epoch milidetik tanggal kuitansi" },
+        "recipientName": { "type": "string", "description": "Nama penerima atau penanda tangan" },
+        "recipientRole": { "type": "string", "description": "Jabatan atau keterangan penerima" },
+        "issuerHeader": { "type": "string", "description": "Nama usaha atau instansi penerbit (opsional)" },
+        "issuerSubHeader": { "type": "string", "description": "Alamat atau kontak usaha (opsional)" },
+        "themeStyle": {
+          "type": "string",
+          "enum": ["CLASSIC_GREEN", "ROYAL_BLUE", "OFFICIAL_BLACK", "WARM_SEPIA"],
+          "description": "Gaya warna blangko kuitansi"
+        },
+        "showStub": { "type": "boolean", "description": "Menampilkan bonggol/arsip kuitansi di sisi kiri" },
+        "showMaterai": { "type": "boolean", "description": "Menampilkan kotak tempel Materai Rp 10.000" },
+        "signatureData": { "type": "string", "description": "Data goresan tanda tangan terenkode" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Waktu pembuatan dokumen (FieldValue.serverTimestamp())" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Waktu pembaruan terakhir (FieldValue.serverTimestamp())" }
+      },
+      "required": [
+        "userId",
+        "receiptNumber",
+        "payerName",
+        "amount",
+        "amountInWords",
+        "paymentFor",
+        "city",
+        "receiptDate",
+        "dateMillis",
+        "recipientName",
+        "recipientRole",
+        "issuerHeader",
+        "issuerSubHeader",
+        "themeStyle",
+        "showStub",
+        "showMaterai",
+        "signatureData",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "IssuerSettings": {
+      "title": "IssuerSettings",
+      "description": "Pengaturan bawaan penerbit kuitansi dan penomoran otomatis",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "UID pemilik pengaturan" },
+        "issuerHeader": { "type": "string", "description": "Nama usaha atau kop bawaan" },
+        "issuerSubHeader": { "type": "string", "description": "Alamat atau kontak usaha bawaan" },
+        "defaultCity": { "type": "string", "description": "Kota bawaan kuitansi" },
+        "defaultRecipientName": { "type": "string", "description": "Nama penanda tangan bawaan" },
+        "defaultRecipientRole": { "type": "string", "description": "Jabatan bawaan" },
+        "numberPrefix": { "type": "string", "description": "Prefiks kode nomor kuitansi (misal KWT)" },
+        "nextSequence": { "type": "integer", "description": "Nomor urut kuitansi berikutnya" },
+        "defaultThemeStyle": {
+          "type": "string",
+          "enum": ["CLASSIC_GREEN", "ROYAL_BLUE", "OFFICIAL_BLACK", "WARM_SEPIA"],
+          "description": "Gaya warna blangko bawaan"
+        },
+        "defaultSignatureData": { "type": "string", "description": "Tanda tangan digital tersimpan bawaan" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Waktu pembuatan dokumen (FieldValue.serverTimestamp())" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Waktu pembaruan terakhir (FieldValue.serverTimestamp())" }
+      },
+      "required": [
+        "userId",
+        "issuerHeader",
+        "issuerSubHeader",
+        "defaultCity",
+        "defaultRecipientName",
+        "defaultRecipientRole",
+        "numberPrefix",
+        "nextSequence",
+        "defaultThemeStyle",
+        "defaultSignatureData",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/receipts/{receiptId}": {
+      "schema": { "$ref": "#/entities/Kuitansi" },
+      "description": "Koleksi kuitansi pribadi per pengguna"
+    },
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/IssuerSettings" },
+      "description": "Dokumen pengaturan profil penerbit dan nomor urut kuitansi per pengguna"
+    }
+  }
+}

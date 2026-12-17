@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">KuitansiKu</string>
+    <string name="app_tagline">Kuitansi Resmi Otomatis &amp; Ekspor PDF</string>
+    <string name="sign_in_google">Masuk dengan Google</string>
+    <string name="sign_out">Keluar Akun</string>
+    <string name="create_receipt">Buat Kuitansi</string>
+    <string name="save_pdf">Simpan PDF</string>
+    <string name="share_pdf">Bagikan PDF</string>
+    <string name="print_receipt">Cetak</string>
+    <string name="open_pdf">Buka PDF</string>
+    <string name="receipt_history_title">Riwayat Kuitansi</string>
+    <string name="settings_title">Profil &amp; Penomoran</string>
+    <string name="empty_receipts_title">Belum Ada Kuitansi</string>
+    <string name="empty_receipts_subtitle">Buat kuitansi pertama Anda dengan terbilang otomatis, tanda tangan digital, dan ekspor PDF sesuai aslinya.</string>
+</resources>

@@ -1,0 +1,6 @@
+{
+  "name": "KuitansiKu",
+  "description": "Aplikasi pembuat kuitansi resmi otomatis dengan terbilang, tanda tangan, dan ekspor PDF siap cetak.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

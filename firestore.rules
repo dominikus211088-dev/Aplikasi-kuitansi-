@@ -1,0 +1,135 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidThemeStyle(style) {
+      return style in ['CLASSIC_GREEN', 'ROYAL_BLUE', 'OFFICIAL_BLACK', 'WARM_SEPIA'];
+    }
+
+    function isValidKuitansi(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.receiptNumber is string && data.receiptNumber.size() >= 1 && data.receiptNumber.size() <= 60 &&
+             data.payerName is string && data.payerName.size() >= 1 && data.payerName.size() <= 120 &&
+             data.amount is int && data.amount > 0 && data.amount <= 999999999999 &&
+             data.amountInWords is string && data.amountInWords.size() >= 1 && data.amountInWords.size() <= 500 &&
+             data.paymentFor is string && data.paymentFor.size() >= 1 && data.paymentFor.size() <= 500 &&
+             data.city is string && data.city.size() >= 1 && data.city.size() <= 80 &&
+             data.receiptDate is string && data.receiptDate.size() >= 1 && data.receiptDate.size() <= 60 &&
+             data.dateMillis is int && data.dateMillis >= 0 &&
+             data.recipientName is string && data.recipientName.size() >= 1 && data.recipientName.size() <= 100 &&
+             data.recipientRole is string && data.recipientRole.size() <= 100 &&
+             data.issuerHeader is string && data.issuerHeader.size() <= 120 &&
+             data.issuerSubHeader is string && data.issuerSubHeader.size() <= 200 &&
+             data.themeStyle is string && isValidThemeStyle(data.themeStyle) &&
+             data.showStub is bool &&
+             data.showMaterai is bool &&
+             data.signatureData is string && data.signatureData.size() <= 25000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidIssuerSettings(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.issuerHeader is string && data.issuerHeader.size() <= 120 &&
+             data.issuerSubHeader is string && data.issuerSubHeader.size() <= 200 &&
+             data.defaultCity is string && data.defaultCity.size() <= 80 &&
+             data.defaultRecipientName is string && data.defaultRecipientName.size() <= 100 &&
+             data.defaultRecipientRole is string && data.defaultRecipientRole.size() <= 100 &&
+             data.numberPrefix is string && data.numberPrefix.size() >= 1 && data.numberPrefix.size() <= 20 &&
+             data.nextSequence is int && data.nextSequence >= 1 && data.nextSequence <= 9999999 &&
+             data.defaultThemeStyle is string && isValidThemeStyle(data.defaultThemeStyle) &&
+             data.defaultSignatureData is string && data.defaultSignatureData.size() <= 25000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/receipts/{receiptId} {
+      allow get: if isOwner(userId) && isValidId(receiptId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       isValidId(receiptId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'receiptNumber', 'payerName', 'amount', 'amountInWords',
+                         'paymentFor', 'city', 'receiptDate', 'dateMillis', 'recipientName',
+                         'recipientRole', 'issuerHeader', 'issuerSubHeader', 'themeStyle',
+                         'showStub', 'showMaterai', 'signatureData', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'receiptNumber', 'payerName', 'amount', 'amountInWords',
+                         'paymentFor', 'city', 'receiptDate', 'dateMillis', 'recipientName',
+                         'recipientRole', 'issuerHeader', 'issuerSubHeader', 'themeStyle',
+                         'showStub', 'showMaterai', 'signatureData', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidKuitansi(incoming(), userId);
+      allow update: if isOwner(userId) &&
+                       isValidId(receiptId) &&
+                       isValidKuitansi(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'receiptNumber', 'payerName', 'amount', 'amountInWords',
+                         'paymentFor', 'city', 'receiptDate', 'dateMillis', 'recipientName',
+                         'recipientRole', 'issuerHeader', 'issuerSubHeader', 'themeStyle',
+                         'showStub', 'showMaterai', 'signatureData', 'updatedAt'
+                       ]);
+      allow delete: if isOwner(userId) && isValidId(receiptId);
+    }
+
+    match /users/{userId}/settings/{settingId} {
+      allow get: if isOwner(userId) && settingId == 'issuer';
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       settingId == 'issuer' &&
+                       incoming().keys().hasAll([
+                         'userId', 'issuerHeader', 'issuerSubHeader', 'defaultCity',
+                         'defaultRecipientName', 'defaultRecipientRole', 'numberPrefix',
+                         'nextSequence', 'defaultThemeStyle', 'defaultSignatureData',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'issuerHeader', 'issuerSubHeader', 'defaultCity',
+                         'defaultRecipientName', 'defaultRecipientRole', 'numberPrefix',
+                         'nextSequence', 'defaultThemeStyle', 'defaultSignatureData',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidIssuerSettings(incoming(), userId);
+      allow update: if isOwner(userId) &&
+                       settingId == 'issuer' &&
+                       isValidIssuerSettings(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'issuerHeader', 'issuerSubHeader', 'defaultCity',
+                         'defaultRecipientName', 'defaultRecipientRole', 'numberPrefix',
+                         'nextSequence', 'defaultThemeStyle', 'defaultSignatureData',
+                         'updatedAt'
+                       ]);
+      allow delete: if isOwner(userId) && settingId == 'issuer';
+    }
+  }
+}
